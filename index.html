@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CYBER CHESS // TACTICAL ENGINE</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="scanline"></div>
+  <div class="noise"></div>
+
+  <div id="app">
+    <!-- HEADER -->
+    <header id="header">
+      <div class="header-glitch" data-text="CYBER CHESS">CYBER CHESS</div>
+      <div class="header-sub">// TACTICAL ENGINE v1.0 //</div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main id="main-layout">
+
+      <!-- LEFT PANEL: Controls -->
+      <aside id="left-panel" class="panel">
+        <div class="panel-title">⬡ SYSTEM CONFIG</div>
+
+        <!-- Mode Selection -->
+        <div class="control-group">
+          <label class="control-label">GAME MODE</label>
+          <div class="btn-group">
+            <button id="btn-mode-hvsc" class="mode-btn active" onclick="setMode('hvsc')">HUMAN vs CPU</button>
+            <button id="btn-mode-cvsc" class="mode-btn" onclick="setMode('cvsc')">CPU vs CPU</button>
+          </div>
+        </div>
+
+        <!-- Human vs CPU options -->
+        <div id="hvsc-options" class="control-group">
+          <label class="control-label">PLAY AS</label>
+          <div class="btn-group">
+            <button id="btn-white" class="side-btn active" onclick="setHumanSide('w')">◈ WHITE</button>
+            <button id="btn-black" class="side-btn" onclick="setHumanSide('b')">◆ PINK</button>
+          </div>
+
+          <label class="control-label" style="margin-top:12px">ENGINE LEVEL</label>
+          <div class="select-wrapper">
+            <select id="engine-level-hvsc" onchange="setEngineLevel('hvsc', this.value)">
+              <option value="1">LVL 1 — NOVICE</option>
+              <option value="2">LVL 2 — BEGINNER</option>
+              <option value="3">LVL 3 — CASUAL</option>
+              <option value="5" selected>LVL 5 — INTERMEDIATE</option>
+              <option value="8">LVL 8 — ADVANCED</option>
+              <option value="12">LVL 12 — EXPERT</option>
+              <option value="20">LVL 20 — MASTER</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- CPU vs CPU options -->
+        <div id="cvsc-options" class="control-group" style="display:none">
+          <label class="control-label">WHITE ENGINE LEVEL</label>
+          <div class="select-wrapper">
+            <select id="engine-level-white" onchange="setEngineLevel('white', this.value)">
+              <option value="1">LVL 1 — NOVICE</option>
+              <option value="3">LVL 3 — CASUAL</option>
+              <option value="5" selected>LVL 5 — INTERMEDIATE</option>
+              <option value="8">LVL 8 — ADVANCED</option>
+              <option value="12">LVL 12 — EXPERT</option>
+            </select>
+          </div>
+
+          <label class="control-label" style="margin-top:12px">PINK ENGINE LEVEL</label>
+          <div class="select-wrapper">
+            <select id="engine-level-black" onchange="setEngineLevel('black', this.value)">
+              <option value="1">LVL 1 — NOVICE</option>
+              <option value="3">LVL 3 — CASUAL</option>
+              <option value="5" selected>LVL 5 — INTERMEDIATE</option>
+              <option value="8">LVL 8 — ADVANCED</option>
+              <option value="12">LVL 12 — EXPERT</option>
+            </select>
+          </div>
+
+          <label class="control-label" style="margin-top:12px">MOVE DELAY</label>
+          <div class="select-wrapper">
+            <select id="move-delay" onchange="setMoveDelay(this.value)">
+              <option value="300">FAST (0.3s)</option>
+              <option value="800" selected>NORMAL (0.8s)</option>
+              <option value="1500">SLOW (1.5s)</option>
+              <option value="3000">VERY SLOW (3s)</option>
+            </select>
+          </div>
+
+          <!-- CPU vs CPU controls -->
+          <div class="cvsc-controls">
+            <button id="btn-start" class="action-btn start-btn" onclick="startCvsc()">▶ START</button>
+            <button id="btn-pause" class="action-btn pause-btn" onclick="pauseCvsc()" style="display:none">⏸ PAUSE</button>
+            <button id="btn-resume" class="action-btn resume-btn" onclick="resumeCvsc()" style="display:none">▶ RESUME</button>
+          </div>
+        </div>
+
+        <!-- New Game button -->
+        <div class="control-group">
+          <button class="action-btn reset-btn" onclick="newGame()">↺ NEW GAME</button>
+        </div>
+
+        <div class="control-group dual-btns">
+          <button id="sound-toggle-btn" class="action-btn secondary-btn" onclick="toggleSound()">🔊 ON</button>
+          <button id="zen-toggle-btn" class="action-btn secondary-btn" onclick="toggleZenMode()">⛶ ZEN</button>
+        </div>
+
+        <!-- Engine status -->
+        <div class="control-group">
+          <div class="panel-title">⬡ ENGINE STATUS</div>
+          <div id="engine-status" class="status-indicator">
+            <span class="status-dot loading"></span>
+            <span id="engine-status-text">INITIALIZING...</span>
+          </div>
+          <div style="font-size: 0.75rem; opacity: 0.5; margin-top: 8px; line-height: 1.2;">
+            SECURITY NOTE: If OFFLINE, run <code style="color:var(--neon-cyan)">npx http-server .</code> to enable the tactical engine.
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER: Board -->
+      <section id="board-section">
+        <!-- Status Bar -->
+        <div id="status-bar">
+          <div id="turn-indicator">
+            <span id="turn-dot" class="turn-dot white"></span>
+            <span id="turn-text">WHITE TO MOVE</span>
+          </div>
+          <div id="game-status-msg"></div>
+        </div>
+
+        <!-- Board wrapper with coordinates -->
+        <div id="board-container">
+          <div id="files-top" class="coord-row top"></div>
+          <div id="board-inner">
+            <div id="ranks-left" class="coord-col left"></div>
+            <div id="chessboard"></div>
+            <div id="ranks-right" class="coord-col right"></div>
+          </div>
+          <div id="files-bottom" class="coord-row bottom"></div>
+        </div>
+
+        <!-- Promotion modal -->
+        <div id="promotion-modal" style="display:none">
+          <div class="promotion-panel">
+            <div class="panel-title">PROMOTE PAWN</div>
+            <div id="promotion-choices"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Move History -->
+      <aside id="right-panel" class="panel">
+        <div class="panel-title">⬡ MOVE HISTORY</div>
+        <div id="move-list-container">
+          <table id="move-list">
+            <thead>
+              <tr><th>#</th><th>WHITE</th><th>PINK</th></tr>
+            </thead>
+            <tbody id="move-list-body"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-title" style="margin-top:16px">⬡ CAPTURED</div>
+        <div id="captured-white" class="captured-row">
+          <span class="captured-label">WHITE:</span>
+          <span id="captured-by-black" class="piece-white"></span>
+        </div>
+        <div id="captured-black" class="captured-row">
+          <span class="captured-label">PINK:</span>
+          <span id="captured-by-white" class="piece-pink"></span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <!-- chess.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Mobile Zen Exit Button (Fixed) -->
+  <button id="zen-exit-btn" class="action-btn" onclick="toggleZenMode(false)" style="display:none">✕ EXIT</button>
+</body>
+</html>
